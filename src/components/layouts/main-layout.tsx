@@ -1,4 +1,4 @@
-import React from 'react';
+import { Toaster } from 'sonner';
 import Navbar from '../navigation/navbar';
 
 const MainLayout = ({ children }: { children: React.ReactNode; }) => {
@@ -8,6 +8,7 @@ const MainLayout = ({ children }: { children: React.ReactNode; }) => {
          <main className="container">
             {children}
          </main>
+         <Toaster position='top-center' richColors />
       </div>
    );
 };

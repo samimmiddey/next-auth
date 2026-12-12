@@ -9,20 +9,41 @@ import { useForm } from 'react-hook-form';
 import { registerSchema, RegisterSchemaTypes } from './schemas/auth.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import InputError from '@/components/common/input-error';
+import { useMutation } from '@/hooks/use-mutation';
+import { createUser } from './services/auth.client.service';
+import { toast } from 'sonner';
+import { useEffect } from 'react';
+import { Spinner } from '@/components/ui/spinner';
 
 const Register = () => {
    const {
       register,
       handleSubmit,
+      reset,
       formState: { errors }
    } = useForm<RegisterSchemaTypes>({
       defaultValues: emptyRegisterFields,
       resolver: zodResolver(registerSchema)
    });
 
-   const handleRegistration = (data: RegisterSchemaTypes) => {
-      console.log(data);
+   // Registration mutation
+   const { isPending, error, mutate } = useMutation(createUser);
+
+   const handleRegistration = async (data: RegisterSchemaTypes) => {
+      const res = await mutate(data);
+
+      if (res?.success) {
+         toast.success(res.message);
+         reset();
+      }
    };
+
+   // Error
+   useEffect(() => {
+      if (error) {
+         toast.error(error);
+      }
+   }, [error]);
 
    return (
       <FormLayout
@@ -58,8 +79,9 @@ const Register = () => {
             <Button
                className='h-10 rounded-sm bg-indigo-600! mt-1'
                type='submit'
+               disabled={isPending}
             >
-               Submit
+               {isPending ? <><Spinner /> Submitting..</> : 'Submit'}
             </Button>
          </form>
       </FormLayout>
