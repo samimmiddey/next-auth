@@ -5,6 +5,7 @@ import { CreateUserParams, CreateUser } from "../types/auth.types";
 import bcrypt from 'bcrypt';
 import db from "@/lib/db";
 
+// Create a user
 export const createUser = async (data: CreateUserParams): Promise<CreateUser> => {
    try {
       // Validate parameters

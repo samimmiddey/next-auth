@@ -1,9 +1,4 @@
-interface ClientErrorProps {
-   error: unknown;
-   message: string;
-}
-
-export const clientError = async ({ error, message }: ClientErrorProps) => {
+export const clientError = async (error: unknown, message: string) => {
    if (error instanceof Error && error.name === 'Error') throw error;
 
    throw new Error(message);
