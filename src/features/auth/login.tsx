@@ -40,6 +40,7 @@ const Login = () => {
          toast.success('Successfully logged in');
          reset();
          router.push(DEFAULT_LOGIN_REDIRECT);
+         router.refresh();
       }
    };
 
