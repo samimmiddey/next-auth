@@ -14,6 +14,7 @@ import { createUser } from './services/auth.client.service';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 import { Spinner } from '@/components/ui/spinner';
+import { useRouter } from 'next/navigation';
 
 const Register = () => {
    const {
@@ -26,6 +27,8 @@ const Register = () => {
       resolver: zodResolver(registerSchema)
    });
 
+   const router = useRouter();
+
    // Registration mutation
    const { isPending, error, mutate } = useMutation(createUser);
 
@@ -35,6 +38,8 @@ const Register = () => {
       if (res?.success) {
          toast.success(res.message);
          reset();
+         router.push('/login');
+         router.refresh();
       }
    };
 
