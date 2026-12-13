@@ -12,12 +12,16 @@ import InputError from '@/components/common/input-error';
 import { useMutation } from '@/hooks/use-mutation';
 import { login } from './services/auth.client.service';
 import { toast } from 'sonner';
-import { useEffect } from 'react';
 import { Spinner } from '@/components/ui/spinner';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { DEFAULT_LOGIN_REDIRECT } from '@/constants/routes';
+import Social from './components/social';
+import FeedbackCard from '@/components/common/feedback-card';
 
 const Login = () => {
+   const searchParams = useSearchParams();
+   const oAuthError = searchParams.get('error') === 'OAuthAccountNotLinked' ? 'Email already in use with a different provider' : '';
+
    const {
       register,
       handleSubmit,
@@ -44,52 +48,55 @@ const Login = () => {
       }
    };
 
-   // Handle error
-   useEffect(() => {
-      if (error) {
-         toast.error(error);
-      }
-   }, [error]);
-
    return (
       <FormLayout
          title={loginData.title}
          desc={loginData.desc}
       >
-         <form
-            onSubmit={handleSubmit(handleLogin)}
-            className='flex flex-col gap-4 mt-2'
-         >
-            {
-               loginData.fields.map(item => {
-                  const { label, name, ...rest } = item;
-                  return (
-                     <div
-                        key={name}
-                        className="flex flex-col gap-2.5"
-                     >
-                        <Label>{label}</Label>
-                        <Input
-                           {...rest}
-                           {...register(name)}
-                           className='rounded-sm h-10 border-zinc-600 text-sm'
-                        />
-                        {
-                           errors[name] &&
-                           <InputError text={errors[name].message ?? ''} />
-                        }
-                     </div>
-                  );
-               })
-            }
-            <Button
-               className='h-10 rounded-sm bg-indigo-600! mt-1'
-               type='submit'
-               disabled={isPending}
+         <>
+            <form
+               onSubmit={handleSubmit(handleLogin)}
+               className='flex flex-col gap-4 mt-2'
             >
-               {isPending ? <><Spinner /> Submitting...</> : 'Submit'}
-            </Button>
-         </form>
+               {
+                  loginData.fields.map(item => {
+                     const { label, name, ...rest } = item;
+                     return (
+                        <div
+                           key={name}
+                           className="flex flex-col gap-2.5"
+                        >
+                           <Label>{label}</Label>
+                           <Input
+                              {...rest}
+                              {...register(name)}
+                              className='rounded-sm h-10 border-zinc-600 text-sm'
+                           />
+                           {
+                              errors[name] &&
+                              <InputError text={errors[name].message ?? ''} />
+                           }
+                        </div>
+                     );
+                  })
+               }
+               {
+                  (error || oAuthError) &&
+                  <FeedbackCard
+                     type='error'
+                     text={error || oAuthError}
+                  />
+               }
+               <Button
+                  className='h-10 rounded-sm bg-indigo-600! mt-1'
+                  type='submit'
+                  disabled={isPending}
+               >
+                  {isPending ? <><Spinner /> Submitting...</> : 'Submit'}
+               </Button>
+            </form>
+            <Social />
+         </>
       </FormLayout>
    );
 };
