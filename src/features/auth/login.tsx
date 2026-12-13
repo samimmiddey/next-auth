@@ -9,20 +9,46 @@ import { useForm } from 'react-hook-form';
 import { loginSchema, LoginSchemaTypes } from './schemas/auth.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import InputError from '@/components/common/input-error';
+import { useMutation } from '@/hooks/use-mutation';
+import { login } from './services/auth.client.service';
+import { toast } from 'sonner';
+import { useEffect } from 'react';
+import { Spinner } from '@/components/ui/spinner';
+import { useRouter } from 'next/navigation';
+import { DEFAULT_LOGIN_REDIRECT } from '@/constants/routes';
 
 const Login = () => {
    const {
       register,
       handleSubmit,
+      reset,
       formState: { errors }
    } = useForm<LoginSchemaTypes>({
       defaultValues: emptyLoginFields,
       resolver: zodResolver(loginSchema)
    });
 
-   const handleLogin = (data: LoginSchemaTypes) => {
-      console.log(data);
+   const router = useRouter();
+
+   // Login mutation
+   const { isPending, error, mutate } = useMutation(login);
+
+   const handleLogin = async (data: LoginSchemaTypes) => {
+      const res = await mutate(data);
+
+      if (res?.success) {
+         toast.success('Successfully logged in');
+         reset();
+         router.push(DEFAULT_LOGIN_REDIRECT);
+      }
    };
+
+   // Handle error
+   useEffect(() => {
+      if (error) {
+         toast.error(error);
+      }
+   }, [error]);
 
    return (
       <FormLayout
@@ -58,8 +84,9 @@ const Login = () => {
             <Button
                className='h-10 rounded-sm bg-indigo-600! mt-1'
                type='submit'
+               disabled={isPending}
             >
-               Submit
+               {isPending ? <><Spinner /> Submitting...</> : 'Submit'}
             </Button>
          </form>
       </FormLayout>

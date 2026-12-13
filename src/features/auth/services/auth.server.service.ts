@@ -1,9 +1,11 @@
 import { serverError } from "@/lib/server-error";
-import { registerSchema } from "../schemas/auth.schema";
+import { loginSchema, registerSchema } from "../schemas/auth.schema";
 import { AppError } from "@/lib/app-error";
-import { CreateUserParams, CreateUser } from "../types/auth.types";
+import { CreateUserParams, CreateUser, LoginParams, Login } from "../types/auth.types";
 import bcrypt from 'bcrypt';
 import db from "@/lib/db";
+import { signIn } from "@/auth";
+import { AuthError } from "next-auth";
 
 // Create a user
 export const createUser = async (data: CreateUserParams): Promise<CreateUser> => {
@@ -46,5 +48,38 @@ export const createUser = async (data: CreateUserParams): Promise<CreateUser> =>
       };
    } catch (error: unknown) {
       return serverError(error, 'Failed to create user');
+   }
+};
+
+// Login
+export const login = async (data: LoginParams): Promise<Login> => {
+   try {
+      const validatedData = loginSchema.safeParse(data);
+
+      if (!validatedData.success) {
+         throw new AppError('Failed to validate data', 400);
+      }
+
+      const { email, password } = validatedData.data;
+
+      await signIn("credentials", {
+         email,
+         password,
+         redirect: false
+      });
+
+      return {
+         success: true,
+         message: "Logged in"
+      };
+   } catch (error: unknown) {
+      if (error instanceof AuthError && error.type === 'CredentialsSignin') {
+         throw new AppError('Invalid email or password', 401);
+      }
+
+      return serverError(
+         error,
+         "Something went wrong"
+      );
    }
 };

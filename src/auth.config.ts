@@ -1,7 +1,31 @@
-import GitHub from "next-auth/providers/github";
-import Google from "next-auth/providers/google";
 import type { NextAuthConfig } from "next-auth";
+import Credentials from 'next-auth/providers/credentials';
+import { loginSchema } from './features/auth/schemas/auth.schema';
+import bcrypt from 'bcrypt';
+import { getUserByEmail } from "./services/global.server.service";
 
 export default {
-   providers: [GitHub, Google]
+   providers: [
+      Credentials({
+         async authorize(credentials) {
+            const validatedFields = loginSchema.safeParse(credentials);
+
+            if (validatedFields.success) {
+               const { email, password } = validatedFields.data;
+
+               const user = await getUserByEmail(email);
+               if (!user || !user.password) return null;
+
+               const passwordMatch = await bcrypt.compare(
+                  password,
+                  user.password
+               );
+
+               if (passwordMatch) return user;
+            }
+
+            return null;
+         }
+      })
+   ]
 } satisfies NextAuthConfig;

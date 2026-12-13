@@ -12,3 +12,12 @@ export interface CreateUser {
 }
 
 export type CreateUserResponse = BaseResponse<CreateUser>;
+
+export type LoginParams = Omit<CreateUserParams, 'name'>;
+
+export interface Login {
+   success: boolean;
+   message: string;
+}
+
+export type LoginResponse = BaseResponse<Login>;
