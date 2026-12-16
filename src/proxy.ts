@@ -1,6 +1,7 @@
 import authConfig from "./auth.config";
 import NextAuth from "next-auth";
-import { API_AUTH_PREFIX, AUTH_ROUTES, DEFAULT_LOGIN_REDIRECT, PUBLIC_ROUTES } from "./constants/routes";
+import { API_AUTH_PREFIX, AUTH_ROUTES, PUBLIC_ROUTES } from "./constants/routes";
+import { getSafeRedirectUrl } from "./utils/check-redirect-url";
 
 const { auth } = NextAuth(authConfig);
 export const proxy = auth(async function proxy(req) {
@@ -18,14 +19,20 @@ export const proxy = auth(async function proxy(req) {
    // Check if it's an auth route
    if (isAuthRoute) {
       if (isLoggedIn) {
-         return Response.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
+         const redirectUrl = getSafeRedirectUrl(nextUrl.searchParams.get('redirect_url'));
+
+         return Response.redirect(new URL(redirectUrl, nextUrl));
       }
       return;
    }
 
    // Check if user is not logged in and check if the route is not public
    if (!isLoggedIn && !isPublicRoute) {
-      return Response.redirect(new URL('/login', nextUrl));
+      const loginUrl = new URL('/login', req.url);
+      const currentPath = nextUrl.pathname + req.nextUrl.search;
+      loginUrl.searchParams.set('redirect_url', currentPath);
+
+      return Response.redirect(loginUrl);
    }
 
    return;

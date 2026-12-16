@@ -1,13 +1,17 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { DEFAULT_LOGIN_REDIRECT } from '@/constants/routes';
 import { signIn } from 'next-auth/react';
+import { useSearchParams } from 'next/navigation';
+import { getSafeRedirectUrl } from '@/utils/check-redirect-url';
 
 const Social = () => {
+   const searchParams = useSearchParams();
+   const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect_url'));
+
    const handleSocialLogin = (provider: 'google' | 'github') => {
       signIn(provider, {
-         callbackUrl: DEFAULT_LOGIN_REDIRECT
+         callbackUrl: redirectUrl
       });
    };
 

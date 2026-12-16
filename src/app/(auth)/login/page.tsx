@@ -1,8 +1,12 @@
+import ScreenLoader from '@/components/common/screen-loader';
 import Login from '@/features/auth/login';
+import { Suspense } from 'react';
 
 const LoginPage = () => {
    return (
-      <Login />
+      <Suspense fallback={<ScreenLoader />}>
+         <Login />
+      </Suspense>
    );
 };
 

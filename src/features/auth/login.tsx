@@ -14,13 +14,14 @@ import { login } from './services/auth.client.service';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { DEFAULT_LOGIN_REDIRECT } from '@/constants/routes';
 import Social from './components/social';
 import FeedbackCard from '@/components/common/feedback-card';
+import { getSafeRedirectUrl } from '@/utils/check-redirect-url';
 
 const Login = () => {
    const searchParams = useSearchParams();
    const oAuthError = searchParams.get('error') === 'OAuthAccountNotLinked' ? 'Email already in use with a different provider' : '';
+   const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect_url'));
 
    const {
       register,
@@ -43,7 +44,7 @@ const Login = () => {
       if (res?.success) {
          toast.success('Successfully logged in');
          reset();
-         router.push(DEFAULT_LOGIN_REDIRECT);
+         router.push(redirectUrl);
          router.refresh();
       }
    };
